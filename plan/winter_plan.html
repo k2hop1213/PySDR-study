@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>겨울방학 연구 계획</title>
+<style>
+  @page { size: A4; margin: 13mm 14mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Malgun Gothic", sans-serif; font-size: 9.6pt; line-height: 1.42; color: #1b1f24; margin: 0; }
+  h1 { font-size: 15.5pt; margin: 0 0 1mm; letter-spacing: -0.3px; }
+  .meta { color: #555; font-size: 9pt; margin-bottom: 3mm; border-bottom: 1.6px solid #1f4e79; padding-bottom: 2mm; }
+  h2 { font-size: 10.8pt; color: #1f4e79; margin: 3.4mm 0 1.4mm; }
+  p { margin: 0 0 1.4mm; }
+  ul { margin: 0; padding-left: 5mm; }
+  li { margin: 0.4mm 0; }
+  .goal { background: #eef4fa; border-left: 3px solid #1f4e79; padding: 2mm 3mm; margin-bottom: 1mm; }
+  .tracks { display: flex; gap: 3mm; }
+  .track { flex: 1; border: 1px solid #c9d6e3; border-radius: 2mm; padding: 2mm 3mm; }
+  .track b.t { display: block; color: #1f4e79; margin-bottom: 0.8mm; }
+  table { width: 100%; border-collapse: collapse; font-size: 9pt; }
+  th, td { border: 1px solid #c9d6e3; padding: 1.1mm 1.8mm; vertical-align: top; text-align: left; }
+  th { background: #1f4e79; color: #fff; font-weight: 600; }
+  td.w { width: 11mm; text-align: center; font-weight: 600; background: #f4f7fa; }
+  .opt { color: #6b7280; }
+  .two { display: flex; gap: 3mm; }
+  .two > div { flex: 1; }
+  .note { font-size: 8.6pt; color: #555; margin-top: 2.5mm; }
+</style>
+</head>
+<body>
+<h1>겨울방학 연구 계획: 카메라 기반 드론 탐지·위치 추정 + 재밍 이론</h1>
+<div class="meta">작성자: (학과 / 학년 / 이름) &nbsp;·&nbsp; 기간: 겨울방학 8주 (하루 약 4~5시간) &nbsp;·&nbsp; 작성일: 2026. 11.</div>
+
+<div class="goal"><b>목표</b>: 저가 카메라 한 대로 <b>드론 탐지 → 거리 추정 → 대략적 좌표 표시</b>까지 이어지는 시스템을 직접 만들고,
+<b>10~30 m 범위에서 성능을 측정</b>해 한계를 정리한다. 통신은 재밍 이론을 <b>시뮬레이션으로만</b> 공부한다.</div>
+
+<h2>1. 두 개의 트랙 (서로 독립)</h2>
+<div class="tracks">
+  <div class="track"><b class="t">① 만들기: 카메라 드론 탐지 시스템</b>
+    <ul>
+      <li>공개 데이터로 소형 객체 탐지 모델(YOLO 계열) 학습, 실시간 동작</li>
+      <li>카메라 보정 후, 드론 크기 가정으로 거리 추정</li>
+      <li>카메라 위치·방향 + 화면 위치 + 거리 → 지도 좌표 표시</li>
+    </ul></div>
+  <div class="track"><b class="t">② 공부: 통신 · 재밍 이론 (PySDR)</b>
+    <ul>
+      <li>무료 교재 PySDR(pysdr.org): 주파수 영역, IQ, 잡음, 변조, 링크버짓</li>
+      <li>재밍 유무에 따른 BER, J/S 비, 주파수 도약의 효과를 Python으로 시뮬레이션</li>
+      <li><b>실제 전파 송신은 하지 않음</b></li>
+    </ul></div>
+</div>
+
+<h2>2. 주차별 계획</h2>
+<table>
+  <tr><th style="width:11mm">주</th><th>① 탐지 시스템</th><th>② 통신 공부 (PySDR 장 번호)</th></tr>
+  <tr><td class="w">종강 전</td><td>선행연구 3편 정리 (단안 거리 추정, 드론 탐지 데이터셋/챌린지)</td><td>2장 주파수 영역, 3장 IQ 샘플링 + 실습 1~2주차 문제</td></tr>
+  <tr><td class="w">1~2</td><td>공개 데이터셋으로 탐지 모델 학습, 기준 성능 측정</td><td>10장 잡음·dB·SNR</td></tr>
+  <tr><td class="w">3</td><td>웹캠 실시간 탐지, 처리 속도(fps) 확인</td><td>4장 디지털 변조, BER 시뮬레이션</td></tr>
+  <tr><td class="w">4</td><td>카메라 보정, 거리 추정 구현 및 실내 검증</td><td>12장 링크버짓 → 재밍 J/S 비 계산</td></tr>
+  <tr><td class="w">5</td><td>좌표 변환, 지도 표시 <span class="opt">(+ 선택: 좌표를 비행 시뮬레이터 드론에 전달)</span></td><td>재밍 유무에 따른 BER 비교 시뮬레이션</td></tr>
+  <tr><td class="w">6</td><td>실외 시험: 거리별 탐지율·거리 오차·좌표 오차 측정</td><td>주파수 도약이 협대역 재밍에 강한 이유 시뮬레이션</td></tr>
+  <tr><td class="w">7</td><td>오탐 줄이기, 추적 안정화 <span class="opt">(+ 선택: 드론 시점 영상으로 탐지 성능 확인)</span></td><td>결과 그래프 정리</td></tr>
+  <tr><td class="w">8</td><td colspan="2">결과 보고서 · 시연 영상 정리, 한계와 개선 방향 정리</td></tr>
+</table>
+
+<div class="two">
+  <div>
+    <h2>3. 측정 항목 (성능은 숫자로 정리)</h2>
+    <ul>
+      <li>거리별 탐지율, 시간당 오탐 수</li>
+      <li>거리 추정 오차 (줄자·GPS 실측과 비교, %)</li>
+      <li>좌표 오차 (m)</li>
+      <li>처리 속도(fps), 탐지→좌표 출력 지연</li>
+    </ul>
+  </div>
+  <div>
+    <h2>4. 예상 한계와 범위</h2>
+    <ul>
+      <li>30 cm 드론·1080p·화각 약 66° 기준 20 m에서 약 22 px, 50 m에서 약 9 px → 목표 범위 10~30 m</li>
+      <li>거리 추정은 드론 크기 가정에 의존 (크기 오차 = 거리 오차)</li>
+      <li>상용 장비 대체가 아닌, 전 과정 통합과 한계 측정이 목적</li>
+    </ul>
+  </div>
+</div>
+
+<h2>5. 안전·준수 사항</h2>
+<p>실제 전파 송신·재밍 없음(시뮬레이션만) · 시험 비행은 허용된 장소에서 필요한 승인 후 진행 · 촬영은 하늘 방향, 음성 녹음 없음 · 요격·충돌 등 무력화 기능은 다루지 않음</p>
+
+<div class="note">필요 장비: 노트북, 웹캠(3주차까지) → 실외 시험용 카메라 1대, 줄자/GPS. 실제 기체 비행과 드론 탑재 카메라는 방학 이후 지도에 따라 검토.</div>
+</body>
+</html>

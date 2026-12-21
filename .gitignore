@@ -1,0 +1,21 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# MATLAB
+*.asv
+*.mex*
+slprj/
+
+# Large data (keep in OneDrive/NAS instead)
+data/
+*.iq
+*.sigmf-data
+
+# OS / editor
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
