@@ -1,13 +1,9 @@
-# Python
-.venv/
-__pycache__/
-*.pyc
-.ipynb_checkpoints/
-
 # MATLAB
 *.asv
+*.autosave
 *.mex*
 slprj/
+codegen/
 
 # Large data (keep in OneDrive/NAS instead)
 data/

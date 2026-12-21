@@ -1,55 +1,46 @@
-# PySDR 학습 폴더
+# PySDR 학습 폴더 (MATLAB)
 
 무료 온라인 교재 **PySDR** ([https://pysdr.org/content/intro.html](https://pysdr.org/content/intro.html))를 따라가며
-Python으로 디지털 신호 처리와 SDR(소프트웨어 정의 무선) 개념을 공부하기 위한 폴더입니다.
+디지털 신호 처리와 SDR(소프트웨어 정의 무선) 개념을 공부하는 폴더입니다. 교재의 예제는 Python이지만, 실습 코드는 **모두 MATLAB으로** 작성합니다.
 
-> 이 폴더는 **시뮬레이션 전용**입니다. SDR 하드웨어 드라이버는 설치하지 않았고, 실제 전파를 송신하는 코드는 다루지 않습니다.
+> 이 폴더는 **시뮬레이션 전용**입니다. SDR 하드웨어는 쓰지 않고, 실제 전파를 송신하는 코드는 다루지 않습니다.
 
 ## 폴더 구성
 
 | 경로 | 내용 |
 |------|------|
-| `.venv/` | Python 가상환경 (numpy, scipy, matplotlib, jupyterlab, ipykernel) |
-| `requirements.txt` | 설치된 패키지 목록 |
-| `notebooks/` | 장별 실습 노트북 (`ch02_frequency_domain.ipynb`부터 시작) |
-| `notes/` | 공부 노트, 그림 저장용 |
+| `ch02_frequency_domain.m` | 2장 실습 예제: 신호 생성, FFT, 잡음 |
+| `exercises/weekNN_problems.m` | 주차별 문제 (TODO 채우기) |
+| `exercises/solutions/weekNN_solutions.m` | 해답 |
+| `notes/` | 공부 노트, Live Script 정리(`frequency_domain.m`), 그림 |
+| `plan/` | 겨울방학 학습 계획 |
 
-## 사용 방법 (PowerShell)
+> 이전 Python 노트북 버전은 Git 태그 `python-version`에 남아 있습니다 (`git checkout python-version`으로 볼 수 있음).
 
-1. 폴더로 이동하고 가상환경 활성화
+## 사용 방법
 
-   ```powershell
-   cd C:\Users\k2hop\Desktop\PySDR-study
-   .venv\Scripts\activate
-   ```
+1. MATLAB에서 이 폴더를 현재 폴더로 엽니다.
+2. 스크립트를 열고 `%%`로 나뉜 섹션을 **Ctrl+Enter(섹션 실행)** 로 하나씩 실행합니다. F5는 전체 실행입니다.
+3. 문제 파일은 **맨 아래 "문제 함수"** 의 `error('TODO ...')` 줄을 지우고 직접 코드를 채운 뒤, 해당 문제의 채점 섹션을 실행합니다. `✅ 문제 N 통과!`가 나오면 통과입니다.
+4. 노트북처럼 보고 싶으면 파일 탭을 오른쪽 클릭 → **Open as Live Script**로 열 수 있습니다.
 
-   > PowerShell에서 스크립트 실행이 막혀 있다면 한 번만 다음을 실행하세요:
-   > `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
+> MATLAB 스크립트에서는 로컬 함수가 **반드시 파일 맨 끝**에 있어야 합니다. 그래서 채점 섹션이 위에 있고, 답을 쓰는 함수가 아래에 모여 있습니다.
 
-2. Jupyter Lab 실행
+### 필요한 것
 
-   ```powershell
-   jupyter lab
-   ```
+- MATLAB R2016b 이상 (스크립트 안 로컬 함수 지원). 한글 주석이 깨지면 R2020a 이상을 쓰거나 파일 인코딩을 UTF-8로 맞춰 주세요.
+- **추가 툴박스는 필요 없습니다.** `hamming`, `sinc`, `upsample`, `pow2db` 같은 Signal Processing Toolbox 함수는 쓰지 않거나 직접 만들게 했습니다. 도전 과제의 `spectrogram`, `eyediagram`만 툴박스가 있으면 편합니다.
 
-   > ⚠️ 이 PC에서는 Windows **스마트 앱 컨트롤(애플리케이션 제어 정책)** 이 `jupyter.exe` 실행 파일을 차단합니다.
-   > 위 명령이 "애플리케이션 제어 정책에서 이 파일을 차단했습니다" 오류를 내면 아래처럼 실행하세요 (같은 기능):
-   >
-   > ```powershell
-   > python -m jupyterlab
-   > ```
-   >
-   > 노트북을 명령줄에서 실행할 때도 `python -m nbconvert --to notebook --execute --inplace 파일.ipynb` 형태를 쓰면 됩니다.
+### 교재(Python) 코드를 MATLAB으로 옮길 때 주의할 점
 
-   브라우저가 열리면 `notebooks/ch02_frequency_domain.ipynb`를 열어 위에서부터 실행합니다.
-
-3. 패키지를 다시 설치해야 할 때
-
-   ```powershell
-   pip install -r requirements.txt
-   ```
-
-   > numpy는 **2.4.4로 고정**되어 있습니다. 최신 2.5.5는 스마트 앱 컨트롤이 `numpy.fft`/`numpy.random`의 DLL을 차단해서 FFT 코드가 실패합니다. numpy를 업그레이드하지 마세요.
+| 항목 | Python (교재) | MATLAB |
+|------|---------------|--------|
+| 인덱스 | 0부터 | 1부터 (예: 필터 중심 탭 `h[50]` → `h(51)`) |
+| 난수 | `np.random.default_rng(시드)` | `rng(시드)` 후 `randn`, `randi` |
+| 주파수 축 | `np.fft.fftfreq` | `((0:N-1) - floor(N/2)) * fs / N` 로 직접 만듦 |
+| FFT 중앙 정렬 | `np.fft.fftshift` | `fftshift` |
+| 배열 모양 | 1차원 배열 | 행 벡터(1×N)로 통일 |
+| 원소별 연산 | `*`, `/`, `**` | `.*`, `./`, `.^` (빠뜨리면 행렬 연산이 됨) |
 
 ## 추천 학습 순서
 
@@ -63,21 +54,24 @@ Python으로 디지털 신호 처리와 SDR(소프트웨어 정의 무선) 개�
 
 ## 주차별 실습 문제 (`exercises/`)
 
-매주 문제 노트북을 하나씩 풉니다. 각 문제의 `TODO`를 채우고 바로 아래 **채점 셀**을 실행해서 ✅가 나오면 통과입니다.
-해답은 `exercises/solutions/`에 있으며, 직접 풀어 본 뒤에 확인하는 걸 권장합니다.
-
 | 주차 | 파일 | 교재 | 문제 |
 |------|------|------|------|
-| 1주 | `week01_problems.ipynb` | 2장 | 에일리어싱 계산, 주파수 축 만들기, 숨은 톤 찾기, 창 함수와 누설 |
-| 2주 | `week02_problems.ipynb` | 3·10장 | dB 변환, 복소 AWGN, 주파수 이동, PSD로 SNR 추정 |
-| 3주 | `week03_problems.ipynb` | 4장 | QPSK 변조/복조, 성상도, **BER 곡선 vs 이론값** |
-| 4주 | `week04_problems.ipynb` | 16·15장 | 업샘플링, raised-cosine 필터, 레일리 페이딩, **페이딩 vs AWGN BER** |
+| 1주 | `week01_problems.m` | 2장 | 에일리어싱 계산, 주파수 축 만들기, 숨은 톤 찾기, 창 함수와 누설 |
+| 2주 | `week02_problems.m` | 3·10장 | dB 변환, 복소 AWGN, 주파수 이동, PSD로 SNR 추정 |
+| 3주 | `week03_problems.m` | 4장 | QPSK 변조/복조, 성상도, **BER 곡선 vs 이론값** |
+| 4주 | `week04_problems.m` | 16·15장 | 업샘플링, raised-cosine 필터, 레일리 페이딩, **페이딩 vs AWGN BER** |
 
 각 주차 마지막에는 채점 없는 🔥 도전 과제가 있습니다. 한 주의 흐름은 다음을 권장합니다.
 
 1. 교재 읽기
-2. `notebooks/` 예제 실행
+2. 교재 예제를 MATLAB으로 옮겨 `chXX_*.m`으로 실습
 3. 이번 주 문제 풀기
-4. `notes/weekNN.md`에 정리
+4. `notes/`에 정리
 
-각 장을 읽은 뒤 `notebooks/chXX_*.ipynb` 형태로 직접 실습 노트북을 만들고, 정리한 내용은 `notes/`에 남기는 것을 권장합니다.
+## 작업 저장 (Git)
+
+```powershell
+git add -A
+git commit -m "3주차 QPSK 문제 풀이"
+git push
+```
