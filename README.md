@@ -14,6 +14,10 @@
 | `exercises/solutions/weekNN_solutions.m` | 해답 |
 | `notes/` | 공부 노트, Live Script 정리(`frequency_domain.m`), 그림 |
 | `plan/` | 겨울방학 학습 계획 |
+| `rendered/` | Live Script를 Markdown으로 내보낸 결과 (GitHub에서 그래프·수식까지 보임). **직접 수정하지 말 것** |
+| `tools/export_live_scripts.m` | `rendered/`를 다시 만드는 스크립트 |
+
+📖 **바로 보기**: [1주차 주파수 영역 정리](rendered/notes/frequency_domain.md)
 
 > 이전 Python 노트북 버전은 Git 태그 `python-version`에 남아 있습니다 (`git checkout python-version`으로 볼 수 있음).
 
@@ -69,6 +73,16 @@
 4. `notes/`에 정리
 
 ## 작업 저장 (Git)
+
+Live Script를 고쳤다면 먼저 `rendered/`를 갱신해야 GitHub에서 최신 내용이 보입니다. MATLAB 명령 창에서:
+
+```matlab
+addpath tools
+export_live_scripts        % 저장된 실행 결과로 내보내기
+export_live_scripts(true)  % 전부 다시 실행해서 내보내기
+```
+
+그다음 커밋하고 push 합니다.
 
 ```powershell
 git add -A
