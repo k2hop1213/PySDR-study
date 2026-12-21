@@ -74,7 +74,16 @@
 
 ## 작업 저장 (Git)
 
-Live Script를 고쳤다면 먼저 `rendered/`를 갱신해야 GitHub에서 최신 내용이 보입니다. MATLAB 명령 창에서:
+Live Script를 고쳐서 커밋하면 **pre-commit hook이 자동으로 MATLAB을 실행해 `rendered/`를 갱신**하고 같은 커밋에 넣습니다 (약 30초).
+새 PC에서 clone한 뒤에는 hook을 한 번 켜 주세요.
+
+```powershell
+git config core.hooksPath .githooks
+```
+
+> 급할 때는 `git commit --no-verify`로 건너뛸 수 있습니다. MATLAB이 없는 PC에서는 경고만 띄우고 넘어갑니다.
+
+수동으로 갱신하려면 MATLAB 명령 창에서:
 
 ```matlab
 addpath tools

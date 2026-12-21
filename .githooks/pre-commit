@@ -1,0 +1,44 @@
+#!/bin/sh
+# Live Script(.m/.mlx)가 커밋에 포함되면 rendered/ 를 자동으로 다시 만들어 같은 커밋에 넣습니다.
+# 켜기:   git config core.hooksPath .githooks
+# 건너뛰기: git commit --no-verify
+
+root=$(git rev-parse --show-toplevel)
+cd "$root" || exit 1
+
+needs_export=0
+# 이번 커밋에서 바뀐 .m/.mlx 파일 (rendered/, tools/ 제외). 상태(A/M/D/R)와 경로를 읽음
+git diff --cached --name-status --no-renames -- '*.m' '*.mlx' |
+  grep -v -E '	(rendered|tools)/' > "$root/.git/lse_changed" || true
+
+while IFS="	" read -r status path; do
+  [ -z "$path" ] && continue
+  case "$path" in
+    *.mlx) needs_export=1 ;;
+    *)
+      if [ "$status" = "D" ]; then
+        # 지운 파일에 해당하는 rendered 결과가 있으면 정리 필요
+        [ -e "rendered/${path%.m}.md" ] && needs_export=1
+      elif git show ":$path" | grep -q -e '%\[text\]' -e '%\[appendix\]'; then
+        needs_export=1
+      fi ;;
+  esac
+done < "$root/.git/lse_changed"
+rm -f "$root/.git/lse_changed"
+
+[ "$needs_export" -eq 0 ] && exit 0
+
+if ! command -v matlab >/dev/null 2>&1; then
+  echo "⚠️  [pre-commit] MATLAB을 찾을 수 없어 rendered/ 갱신을 건너뜁니다."
+  exit 0
+fi
+
+echo "📝 [pre-commit] Live Script 변경 감지 → MATLAB으로 rendered/ 갱신 중 (30초 정도 걸려요)..."
+if ! matlab -batch "addpath('tools'); export_live_scripts"; then
+  echo "❌ [pre-commit] 내보내기 실패. 오류를 확인하거나 'git commit --no-verify'로 건너뛰세요."
+  exit 1
+fi
+
+git add -A rendered
+echo "✅ [pre-commit] rendered/ 를 이번 커밋에 포함했습니다."
+exit 0
