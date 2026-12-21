@@ -19,7 +19,7 @@ while IFS="	" read -r status path; do
       if [ "$status" = "D" ]; then
         # 지운 파일에 해당하는 rendered 결과가 있으면 정리 필요
         [ -e "rendered/${path%.m}.md" ] && needs_export=1
-      elif git show ":$path" | grep -q -e '%\[text\]' -e '%\[appendix\]'; then
+      elif git show ":$path" | grep -q -F '%[appendix]{"version"'; then
         needs_export=1
       fi ;;
   esac

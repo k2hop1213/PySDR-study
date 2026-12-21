@@ -27,9 +27,13 @@ function export_live_scripts(rerun)
         if ~isfolder(outDir), mkdir(outDir); end
         dst = fullfile(outDir, [name '.md']);
 
-        export(src, dst, 'Run', rerun);
-        fprintf('  %s -> %s\n', rel, erase(dst, [root filesep]));
-        n = n + 1;
+        try
+            export(src, dst, 'Run', rerun);
+            fprintf('  %s -> %s\n', rel, erase(dst, [root filesep]));
+            n = n + 1;
+        catch err
+            fprintf(2, '  ⚠️ %s 내보내기 실패: %s\n', rel, err.message);
+        end
     end
     fprintf('Live Script %d개를 내보냈습니다.\n', n);
 end
@@ -38,5 +42,5 @@ function tf = isLiveScript(f)
     [~, ~, ext] = fileparts(f);
     if strcmpi(ext, '.mlx'), tf = true; return, end
     txt = fileread(f);
-    tf = contains(txt, '%[text]') || contains(txt, '%[appendix]');
+    tf = contains(txt, '%[appendix]{"version"');   % 텍스트 형식 Live Script의 필수 표식
 end
