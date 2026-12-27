@@ -265,7 +265,7 @@ xlabel("Frequency [Hz]")
 - 윈도우 함수를 곱해서 양끝을 0으로 만든다.
 
 ```matlab
-s = s*hamming(N)
+s = s*hamming(N);
 ```
 
 ```matlabTextOutput
@@ -332,3 +332,56 @@ plot(0:199,x(1:200))
 ```
 
 ![figure_5.png](frequency_domain_media/figure_5.png)
+
+## FFT 구현
+- 이 알고리즘의 기본 버전은 2의 거듭제곱 크기의 FFT를 사용하면 복소수 입력에 적합. 실수 입력에도 적용 가능
+- 이 알고리즘의 핵심 구성 요소는 버터플라이이며, 이는 본질적으로 두 개의 곱셈과 두 개의 덧셈으로 구성된 N=2 크기의 FFT이다.
+
+```matlab
+function res = myfft(x)
+    N = length(x);
+    if N == 1
+        res = x;
+        return
+    end
+    % 원을 시계 방향으로 N등분한 화살표 N/2
+    twiddle_factors = exp(-2j*pi*(0:N/2-1)/N); 
+    x_even = myfft(x(1:2:end));
+    x_odd = myfft(x(2:2:end));
+    res = [x_even + twiddle_factors.*x_odd, x_even - twiddle_factors .* x_odd];
+end
+
+
+sample_rate = 1e6;
+f_offset = 0.2e6;          
+N = 1024;
+t = (0:N-1)/sample_rate;
+s = exp(2j*pi*f_offset*t);
+n = (randn(1,N) + 1j*randn(1,N))/sqrt(2);   
+r = s + n;                 
+
+
+X = myfft(r);
+X_shifted = circshift(X, N/2);     
+X_mag = 10*log10(abs(X_shifted).^2);
+
+
+f = (-N/2 : N/2-1) * sample_rate/N / 1e6;
+[mx, idx] = max(X_mag);
+
+
+figure
+plot(f, X_mag); hold on
+plot(f(idx), mx, 'rx')    
+grid on
+xlabel("Frequency [MHz]")
+ylabel("Magnitude [dB]")
+```
+
+![figure_6.png](frequency_domain_media/figure_6.png)
+
+## 박스카와 싱크
+- 박스의 스펙트럼은 sinc 모양이다.
+- 퍼지는 이유는 날카로운 모서리 때문이다.
+- N/T가 될 때마다 0이됨
+- 박스가 넓을수록 sinc는 좁아진다.
