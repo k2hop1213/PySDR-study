@@ -75,3 +75,59 @@
 - 이 추가 노이즈는 원하는 출력 신호에 가깝기 때문에 제거하기가 어렵다
 - 일부러 오버샘플링을 하는 방식으로 오프셋 튜닝을 진행한다. (DC 스파이크를 내가 볼 신호가 없는 곳에 생기게 한다.)
 - 그 후 소프트웨어 처리로 DC 스파이크 제거
+
+## 평균 전력 계산하기
+- 평균 전력을 계산하는 코드
+
+```matlab
+avg_pwr = mean(abs(x).^2);
+```
+
+- 샘플의 분산을 구하여 신호 전력을 찾을 수 있다.
+
+```matlab
+avg_pwr = var(x);
+```
+
+- 평균이 0이라면 분산을 구하는 공식은 평균 전력을 계산하는 식과 같아진다.
+
+## 전력 스펙트럼 밀도 계산하기
+- FFT의 결과를 전력 스펙트럼 밀도(PSD)라고 부름.
+- 6가지 연산을 수행하여 PSD를 계산함
+- PSD는 값 자체를 비교하기 위한 것이다.
+- 어느 주파수에 얼마나 센 전력이 있는지 확인
+
+1. 샘플의 FFT 계산 (샘플 크기 1024)
+2. FFT 출력의 크기를 구하면 1024개의 실수 부동소수점 숫자가 나온다.
+3. 결과값의 크기를 제곱하면 전력을 구할 수 있다.
+4. 정규화: FFT 크기로 나누기(N) 및 샘플링 속도(Fs).
+5. 로그 스케일링
+6. 0Hz를 중앙으로 이동시킨 후 음의 주파수를 왼쪽으로 이동
+
+```matlab
+Fs = 300;
+Ts = 1/Fs;
+t = (0:2047)*Ts;
+x = exp(1j*2*pi*50*t);
+N= 2048;
+x = x(1:2048);
+
+
+n = (randn(1,N) + 1j*randn(1,N))/sqrt(2);
+noise_power = 2;
+r = x + n * sqrt(noise_power);
+
+
+PSD = abs(fft(r)).^2/(N*Fs);
+PSD_log = 10*log10(PSD);
+PSD_shifted = fftshift(PSD_log);
+
+
+f = (-N/2:N/2-1)*Fs/N;
+plot(f,PSD_shifted); grid on;
+
+
+xlabel('Frequency [Hz]'); ylabel('PSD [dB/Hz]')
+```
+
+![figure_0.png](IQ_sampling_media/figure_0.png)
